@@ -1,0 +1,2029 @@
+/* ==========================================================================
+   Emmanuel Appiadjei — portfolio design system
+   Editorial / cinematic dark direction. One stylesheet, token driven.
+   Sections: 1 tokens · 2 base · 3 type · 4 layout · 5 header · 6 hero
+             7 statement · 8 work · 9 disciplines · 10 previews · 11 about
+             12 footer · 13 case study · 14 cursor · 15 motion · 16 responsive
+   ========================================================================== */
+
+/* 1 — Tokens ------------------------------------------------------------- */
+:root {
+  /* Palette */
+  --black: #09090a;
+  --graphite: #17171a;
+  --gray-dark: #2a292e;
+  --white: #f4f3f2;
+  --gray-light: #d2cfd5;
+  --body-dark: #b6b2af;   /* body copy on dark surfaces */
+  --body-light: #454341;  /* body copy on light surfaces */
+  --accent: #e2542b;
+  --accent-soft: #f2a184;
+
+  /* Type */
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --body-size: clamp(1rem, 0.92rem + 0.22vw, 1.15rem);
+  --body-leading: 1.55;
+  --body-tracking: -0.015em;
+  --weight-display: 650;
+  --weight-body: 420;
+
+  --tracking-display: -0.045em;
+  --tracking-label: 0.16em;
+
+  /* Rhythm */
+  --gutter: clamp(20px, 4.4vw, 76px);
+  --section-y: clamp(96px, 14vw, 210px);
+  --measure: 62ch;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-micro: 220ms;
+  --t-mid: 460ms;
+  --t-section: 820ms;
+
+  /* Portrait focal point — overridden per breakpoint, never guessed.
+     Measured from the source file: the lit face occupies x 58.9–70.8%,
+     y 36.3–65.6%. Everything left of 52% and above 34% is black ground. */
+  --hero-focus-x: 50%;
+  --hero-focus-y: 0%;
+  --hero-media-top: 0px;
+}
+
+/* --- Surface system ------------------------------------------------------
+   Every component draws from these four roles, so a section changes its whole
+   palette by setting one attribute rather than overriding component rules. */
+[data-surface] {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:root,
+[data-surface="black"] {
+  --surface: var(--black);
+  --ink: var(--white);
+  --ink-body: var(--body-dark);
+  --ink-dim: color-mix(in srgb, var(--body-dark) 74%, transparent);
+  --ink-faint: color-mix(in srgb, var(--body-dark) 44%, transparent);
+  --hairline: color-mix(in srgb, var(--white) 15%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--white) 8%, transparent);
+  --media-ground: var(--graphite);
+}
+
+[data-surface="graphite"] {
+  --surface: var(--graphite);
+  --ink: var(--white);
+  --ink-body: var(--body-dark);
+  --ink-dim: color-mix(in srgb, var(--body-dark) 74%, transparent);
+  --ink-faint: color-mix(in srgb, var(--body-dark) 44%, transparent);
+  --hairline: color-mix(in srgb, var(--white) 15%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--white) 8%, transparent);
+  --media-ground: var(--gray-dark);
+}
+
+[data-surface="light"] {
+  --surface: var(--white);
+  --ink: #16151a;
+  --ink-body: var(--body-light);
+  --ink-dim: color-mix(in srgb, var(--body-light) 78%, transparent);
+  --ink-faint: color-mix(in srgb, var(--body-light) 46%, transparent);
+  --hairline: color-mix(in srgb, #16151a 18%, transparent);
+  --hairline-soft: color-mix(in srgb, #16151a 9%, transparent);
+  --media-ground: var(--gray-light);
+}
+
+/* A warm near-black, used once or twice per page as a tonal shift. */
+[data-surface="tint"] {
+  --surface: #16130f;
+  --ink: var(--white);
+  --ink-body: #c0b6ae;
+  --ink-dim: color-mix(in srgb, #c0b6ae 76%, transparent);
+  --ink-faint: color-mix(in srgb, #c0b6ae 44%, transparent);
+  --hairline: color-mix(in srgb, var(--white) 15%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--white) 8%, transparent);
+  --media-ground: #221d18;
+}
+
+/* 2 — Base --------------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  font-weight: var(--weight-body);
+  line-height: var(--body-leading);
+  letter-spacing: var(--body-tracking);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* clip, not hidden: `overflow-x: hidden` turns the body into a scroll
+     container and silently breaks every `position: sticky` on the page. */
+  overflow-x: clip;
+}
+
+/* Film grain: one fixed layer, GPU-cheap, keeps flat black from banding. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img,
+video,
+iframe { display: block; max-width: 100%; }
+
+img { height: auto; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 62%, transparent);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 1200;
+  padding: 12px 18px;
+  background: var(--white);
+  color: var(--black);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: top var(--t-micro) var(--ease-out);
+}
+.skip-link:focus { top: 16px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 3 — Type --------------------------------------------------------------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.92;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 1.1em;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  letter-spacing: var(--body-tracking);
+}
+p:last-child { margin-bottom: 0; }
+
+/* Display scale */
+.d-mega   { font-size: clamp(3.2rem, 13.4vw, 12.4rem); }
+.d-xl     { font-size: clamp(2.7rem, 8.4vw, 7.6rem); }
+.d-lg     { font-size: clamp(2.2rem, 5.6vw, 4.7rem); }
+.d-md     { font-size: clamp(1.6rem, 3.2vw, 2.55rem); line-height: 1.02; }
+
+/* Small technical metadata — the connective tissue of the whole site. */
+.label {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: clamp(10px, 0.72vw, 11.5px);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+
+.lede {
+  font-size: clamp(1.15rem, 0.98rem + 0.7vw, 1.6rem);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 30ch;
+  letter-spacing: -0.022em;
+  font-weight: 450;
+}
+
+.body-copy {
+  color: var(--ink-body);
+  max-width: var(--measure);
+}
+
+.body-copy strong,
+p strong { color: var(--ink); font-weight: 560; }
+
+/* A quieter second tone for the trailing line of a display heading. */
+.outline-type { color: color-mix(in srgb, var(--ink-dim) 62%, transparent); }
+
+/* 4 — Layout ------------------------------------------------------------- */
+.shell {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { padding-block: var(--section-y); position: relative; }
+.section--tight { padding-block: clamp(56px, 8vw, 110px); }
+
+.rule {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--hairline);
+}
+
+/* Section header: label / index / title — repeated across every page. */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 32px);
+  padding-top: clamp(20px, 2.4vw, 34px);
+  border-top: 1px solid var(--hairline);
+}
+
+.section-head__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.section-head__title { max-width: 16ch; }
+
+.section-head__note {
+  color: var(--ink-dim);
+  font-size: clamp(0.9rem, 1vw, 1rem);
+  max-width: 40ch;
+  justify-self: end;
+  align-self: end;
+}
+
+@media (min-width: 900px) {
+  .section-head { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+  .section-head__meta { grid-column: 1 / -1; }
+}
+
+/* Section marker — an oversized, low-contrast word with its index alongside.
+   Sets the section without competing with the heading underneath it. */
+.section-marker {
+  align-items: baseline;
+  gap: 18px clamp(20px, 3vw, 44px);
+}
+
+.section-marker__word {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.6vw, 2.9rem);
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink-dim) 36%, transparent);
+}
+
+.section-marker .label { align-self: baseline; }
+
+/* Standing link with an animated underline + arrow. */
+.link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding-block: 6px;
+  position: relative;
+}
+
+.link-action::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--hairline);
+  transform-origin: right;
+  transition: transform var(--t-micro) var(--ease-out), background var(--t-micro) linear;
+}
+
+.link-action .arrow {
+  display: inline-block;
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.link-action:hover::after { background: var(--ink); transform: scaleX(1); }
+.link-action:hover .arrow { transform: translate(3px, -3px); }
+
+/* 5 — Header ------------------------------------------------------------- */
+/* Floats directly over the page: no container, no border, no blur. Adaptive
+   contrast comes from difference blending against whatever is underneath, so
+   the same header reads on black, on soft white, and over photography. */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  padding: clamp(18px, 2.4vw, 30px) var(--gutter);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 620ms var(--ease-liquid), opacity 380ms var(--ease-liquid);
+}
+
+/* Retreats on the way down, returns on the way up, and steps aside entirely
+   before it can collide with the closing contact block. */
+.site-header.is-tucked { transform: translate3d(0, -110%, 0); }
+.site-header.is-retired { transform: translate3d(0, -110%, 0); opacity: 0; }
+
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1680px;
+  margin-inline: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.site-header a,
+.site-header button { pointer-events: auto; }
+
+/* Wordmark — the full name in plain type, no container of any kind. */
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.7vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: currentColor;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 40px);
+}
+
+.nav__link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: currentColor;
+  /* Tall enough to clear descenders — a tighter box clipped the g in
+     "Landing Pages" against the roll's overflow. */
+  line-height: 1.6;
+  height: 1.6em;
+}
+
+/* Vertical text-roll: the label steps up and its copy rises into place. */
+.nav__link span {
+  display: block;
+  transition: transform 460ms var(--ease-liquid);
+}
+
+.nav__link span::after {
+  content: attr(data-label);
+  display: block;
+}
+
+.nav__link:hover span,
+.nav__link:focus-visible span { transform: translateY(-1.6em); }
+
+.nav__link[aria-current="page"] { opacity: 1; }
+.nav__link:not([aria-current="page"]) { opacity: 0.62; }
+.nav__link:hover { opacity: 1; }
+
+/* Active page marker — the one place the accent appears in the header. */
+.nav__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.header__cta {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: currentColor;
+  padding-bottom: 3px;
+}
+
+.header__cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease-liquid);
+}
+
+.header__cta:hover::after,
+.header__cta:focus-visible::after { transform: scaleX(1); }
+
+.header__cta .arrow {
+  display: inline-block;
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.header__cta:hover .arrow { transform: translate(2px, -2px); }
+
+.menu-toggle {
+  display: none;
+  width: 30px;
+  height: 20px;
+  place-items: center;
+  flex: none;
+  color: currentColor;
+}
+
+.menu-toggle__lines {
+  display: block;
+  position: relative;
+  width: 26px;
+  height: 9px;
+}
+
+.menu-toggle__lines::before,
+.menu-toggle__lines::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 380ms var(--ease-liquid), width 380ms var(--ease-liquid);
+}
+
+.menu-toggle__lines::before { top: 0; }
+.menu-toggle__lines::after { bottom: 0; width: 17px; }
+
+.is-menu-open .menu-toggle__lines::before { transform: translateY(3.75px) rotate(45deg); }
+.is-menu-open .menu-toggle__lines::after { width: 100%; transform: translateY(-3.75px) rotate(-45deg); }
+
+/* Mobile drawer */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 12px);
+  padding: 110px var(--gutter) calc(var(--gutter) + 20px);
+  background: var(--black);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 420ms var(--ease-liquid), transform 420ms var(--ease-liquid),
+              visibility 0s linear 420ms;
+  overflow-y: auto;
+}
+
+.is-menu-open .mobile-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.mobile-menu__link {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 3.2rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  color: var(--ink-dim);
+  border-bottom: 1px solid var(--hairline-soft);
+  padding-block: clamp(10px, 2.4vw, 16px);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  transition: color var(--t-micro) linear;
+}
+
+.mobile-menu__link span { font-family: var(--font-body); }
+.mobile-menu__link:hover,
+.mobile-menu__link[aria-current="page"] { color: var(--ink); }
+.mobile-menu__link[aria-current="page"] span { color: var(--accent-soft); }
+
+.mobile-menu__foot {
+  margin-top: clamp(24px, 5vw, 44px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  justify-content: space-between;
+}
+
+/* 6 — Hero --------------------------------------------------------------- */
+/* The portrait is the subject. The name sits at the top in the black ground
+   above and to the left of him, and is width-capped so it can never reach the
+   face. Safe zones are measured from the source file, not estimated: the lit
+   features occupy x 58.9–70.8% and y 36.3–65.6%; everything left of 52% and
+   above 34% is studio black. */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero__media {
+  position: absolute;
+  top: var(--hero-media-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -2;
+}
+
+.hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focus-x) var(--hero-focus-y);
+  will-change: transform;
+}
+
+/* Nothing is laid over the face. This only blends the foot of the frame into
+   the page and, on small screens, the top edge into the black name band. */
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    transparent 76%,
+    color-mix(in srgb, var(--black) 74%, transparent) 92%,
+    var(--black) 100%);
+}
+
+.hero__inner {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(84px, 12vh, 130px);
+  padding-bottom: clamp(24px, 4vh, 48px);
+}
+
+/* Monogram watermark sitting with the portrait, well under the type. */
+.hero__monogram {
+  position: absolute;
+  z-index: -1;
+  /* Sits against the shoulder, clear of the face at every breakpoint. */
+  left: 26%;
+  top: 30%;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 13vw, 12rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  color: var(--white);
+  opacity: 0.1;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hero__monogram sup {
+  font-size: 0.2em;
+  vertical-align: super;
+  letter-spacing: 0;
+}
+
+/* Small metadata sits low, over the suit, where it stays legible and clear of
+   the face entirely. */
+.hero__band {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 30px);
+  padding-top: clamp(12px, 1.6vw, 20px);
+  border-top: 1px solid var(--hairline-soft);
+  max-width: min(64%, 760px);
+}
+
+.hero__band div { display: grid; gap: 7px; align-content: start; }
+
+.hero__band p {
+  margin: 0;
+  font-size: clamp(12px, 0.9vw, 14px);
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--white) 78%, transparent);
+}
+
+.hero__band a { border-bottom: 1px solid var(--hairline); }
+.hero__band a:hover { border-color: var(--white); }
+
+/* --- Breakpoint focal points -------------------------------------------- */
+@media (min-width: 900px) {
+  .hero__band { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 899px) {
+  .hero__band { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; }
+}
+
+/* Tablet portrait: the frame is far taller than the file, so the focal point
+   moves to keep him in shot, and the name stays inside the black column so it
+   clears the whole head silhouette, not just the features. */
+@media (max-width: 1023px) and (min-width: 701px) {
+  :root { --hero-focus-x: 58%; }
+}
+
+@media (max-width: 700px) {
+  .hero__monogram { left: 6%; top: 26%; font-size: clamp(4rem, 24vw, 9rem); opacity: 0.11; }
+}
+
+/* Phone: the portrait takes the lower frame and the name stacks above the
+   facial safe zone, over pure black. */
+@media (max-width: 700px) {
+  :root {
+    --hero-focus-x: 58%;
+    /* Raised so the jaw clears the metadata band; verified against the
+       measured face box at 390x844 and 360x740. */
+    --hero-media-top: 20svh;
+  }
+
+  .hero__inner { padding-top: clamp(66px, 9vh, 90px); }
+  .hero__band p { font-size: 12px; line-height: 1.45; }
+}
+
+/* Small phones: one fewer column in the band and a higher portrait, so the
+   jaw still clears the type. The dropped column restates the Disciplines
+   section that follows immediately below, so nothing is lost. */
+@media (max-width: 420px) {
+  :root { --hero-media-top: 14svh; }
+  .hero__band .hero__band-extra { display: none; }
+
+  .hero__media img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 9%);
+  }
+
+  .hero__band { padding-top: 14px; }
+}
+
+/* 7 — Scrolling statement ------------------------------------------------ */
+.statement { position: relative; }
+
+/* Asymmetric: each line steps further in, the last one lands short and
+   carries the section's single accent. */
+.statement__type {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  font-size: clamp(2.3rem, 9.2vw, 8.2rem);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.statement__type .line:nth-child(2) > span { padding-left: clamp(20px, 9vw, 190px); }
+.statement__type .line:nth-child(3) > span { padding-left: clamp(40px, 21vw, 430px); }
+
+.statement__accent { color: var(--accent-soft); }
+
+.statement__type .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.statement__type .line > span { display: block; will-change: transform; }
+/* Centred lines need no indent; the middle line simply runs wider. */
+
+.statement__foot {
+  margin-top: clamp(34px, 5vw, 70px);
+  display: grid;
+  gap: clamp(20px, 3vw, 54px);
+  padding-top: clamp(20px, 2.4vw, 30px);
+  border-top: 1px solid var(--hairline);
+}
+
+/* Offset rather than a two-up stack, so the block reads as a composition. */
+@media (min-width: 860px) {
+  .statement__foot { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .statement__foot > *:first-child { grid-column: 1 / span 4; }
+  .statement__foot > *:last-child {
+    grid-column: 7 / span 5;
+    margin-top: clamp(24px, 4vw, 72px);
+  }
+}
+
+/* Filmstrip index — every frame is a real page, not decoration. */
+.hero__strip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: clamp(12px, 1.4vw, 18px);
+  padding-bottom: clamp(10px, 1.2vw, 15px);
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.hero__strip-track {
+  display: flex;
+  gap: clamp(8px, 0.9vw, 14px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-dim) 40%, transparent) transparent;
+  padding-bottom: 10px;
+}
+
+.hero__strip-track::-webkit-scrollbar { height: 3px; }
+.hero__strip-track::-webkit-scrollbar-track { background: var(--hairline-soft); }
+.hero__strip-track::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-dim) 46%, transparent);
+}
+
+.hero__frame {
+  position: relative;
+  flex: none;
+  width: clamp(120px, 13vw, 210px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--media-ground);
+}
+
+.hero__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: filter var(--t-mid) var(--ease-out), transform 700ms var(--ease-out);
+}
+
+.hero__frame:hover img,
+.hero__frame:focus-visible img {
+  transform: scale(1.05);
+}
+
+.hero__frame span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: linear-gradient(to top, color-mix(in srgb, #000 88%, transparent), transparent);
+  opacity: 0;
+  transition: opacity var(--t-micro) linear;
+}
+
+.hero__frame:hover span,
+.hero__frame:focus-visible span { opacity: 1; }
+
+/* 8 — Work index --------------------------------------------------------- */
+.work-index { display: grid; }
+
+.work-piece {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 40px);
+  align-items: center;
+  padding-block: clamp(54px, 8vw, 128px);
+  border-top: 1px solid var(--hairline);
+}
+
+.work-piece:first-child { border-top: 0; padding-top: clamp(24px, 3vw, 48px); }
+
+.work-piece__media {
+  position: relative;
+  grid-column: 1 / span 6;
+  grid-row: 1;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--media-ground);
+}
+
+.work-piece__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+
+.work-piece__body {
+  grid-column: 8 / span 5;
+  padding-block: clamp(4px, 1vw, 18px);
+  grid-row: 1;
+  display: grid;
+  gap: clamp(10px, 1.2vw, 16px);
+  align-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+/* Alternating side, and the type steps over the edge of the image. */
+.work-piece--flip .work-piece__media { grid-column: 7 / span 6; }
+.work-piece--flip .work-piece__body { grid-column: 1 / span 5; }
+
+/* Type sits beside the image, never across it. */
+@media (min-width: 1000px) {
+  .work-piece--flip .work-piece__body { text-align: right; }
+  .work-piece--flip .work-piece__meta,
+  .work-piece--flip .work-piece__result { justify-content: flex-end; }
+  .work-piece--flip .work-piece__role { margin-left: auto; }
+}
+
+.work-piece__no {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  transition: color var(--t-micro) linear;
+}
+
+.work-piece__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.4vw, 3.9rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.048em;
+  line-height: 0.94;
+  color: var(--ink);
+  transition: transform 620ms var(--ease-out);
+}
+
+.work-piece__meta { display: flex; flex-wrap: wrap; gap: 5px 16px; }
+
+.work-piece__role {
+  color: var(--ink-body);
+  max-width: 42ch;
+  font-size: clamp(0.94rem, 0.9rem + 0.15vw, 1.05rem);
+}
+
+.work-piece__result {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 0.6vw, 10px);
+}
+
+.work-piece__result b {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* The single accent in this section. */
+.work-piece__result i {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+[data-surface="light"] .work-piece__result i { color: var(--accent); }
+
+.work-piece__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: clamp(6px, 0.8vw, 12px);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  position: relative;
+  padding-bottom: 5px;
+  width: fit-content;
+}
+
+.work-piece--flip .work-piece__cta { margin-left: auto; }
+
+.work-piece__cta::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.18);
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--ease-liquid);
+}
+
+.work-piece--flip .work-piece__cta::after { transform-origin: 100% 50%; }
+
+@media (hover: hover) and (pointer: fine) {
+  .work-piece:hover .work-piece__media img { transform: scale(1.045); }
+  .work-piece:hover .work-piece__no { color: var(--accent-soft); }
+  .work-piece:hover .work-piece__cta::after { transform: scaleX(1); }
+  .work-piece:hover .work-piece__title { transform: translateX(clamp(4px, 0.6vw, 12px)); }
+  .work-piece--flip:hover .work-piece__title { transform: translateX(clamp(-12px, -0.6vw, -4px)); }
+}
+
+.work-piece:focus-visible { outline-offset: 8px; }
+
+@media (max-width: 999px) {
+  .work-piece {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 26px);
+    padding-block: clamp(40px, 8vw, 70px);
+  }
+  .work-piece__media,
+  .work-piece--flip .work-piece__media { grid-column: 1 / -1; grid-row: 1; }
+  .work-piece__body,
+  .work-piece--flip .work-piece__body { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* 9 — Disciplines -------------------------------------------------------- */
+.discipline-grid {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.discipline {
+  display: grid;
+  gap: clamp(10px, 1.4vw, 16px);
+  padding-block: clamp(24px, 3vw, 38px);
+  border-bottom: 1px solid var(--hairline);
+  align-items: start;
+}
+
+.discipline__no {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--ink-dim) 80%, transparent);
+}
+
+.discipline h3 {
+  font-size: clamp(1.28rem, 2.1vw, 1.72rem);
+  line-height: 1.02;
+  font-weight: 600;
+}
+
+.discipline p {
+  color: var(--ink-dim);
+  font-size: clamp(0.9rem, 1vw, 0.98rem);
+  max-width: 48ch;
+}
+
+@media (min-width: 820px) {
+  .discipline { grid-template-columns: 60px minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(20px, 3vw, 48px); }
+}
+
+/* Marquee — one slow band, pauses for reduced motion. */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--hairline);
+  padding-block: clamp(16px, 2vw, 26px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  gap: clamp(24px, 3vw, 54px);
+  animation: marquee-scroll 44s linear infinite;
+}
+
+.marquee__track span {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.6vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: color-mix(in srgb, var(--ink-dim) 74%, transparent);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3vw, 54px);
+}
+
+.marquee__track span::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink-dim) 50%, transparent);
+  flex: none;
+}
+
+@keyframes marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* 10 — Landing + email previews ------------------------------------------ */
+.archive {
+  display: grid;
+  gap: clamp(52px, 9vw, 150px);
+}
+
+.archive-item {
+  display: grid;
+  gap: clamp(18px, 2.6vw, 34px);
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .archive-item { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .archive-item--flip > .archive-item__frame { order: 2; }
+}
+
+/* Browser-edge treatment: a hairline chrome bar, no drop-shadowed card. */
+.archive-item__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: var(--media-ground);
+}
+
+.archive-item__chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--media-ground) 62%, transparent);
+}
+
+.archive-item__chrome i {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink-dim) 34%, transparent);
+  flex: none;
+}
+
+.archive-item__chrome em {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  margin-left: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A tall crop that scrolls its full-page screenshot on hover. Must be block:
+   it is an anchor, and aspect-ratio/overflow do not apply to inline boxes. */
+.archive-item__shot {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+}
+
+.archive-item__shot img {
+  width: 100%;
+  height: auto;
+  transition: transform 5.6s var(--ease-inout);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archive-item:hover .archive-item__shot img,
+  .archive-item__frame:focus-within .archive-item__shot img {
+    transform: translateY(calc(-100% + var(--shot-h, 100%)));
+  }
+}
+
+.archive-item__body { display: grid; gap: clamp(12px, 1.5vw, 18px); align-content: end; }
+
+.archive-item__title {
+  font-size: clamp(1.7rem, 3.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 0.98;
+}
+
+.archive-item__client { color: color-mix(in srgb, var(--ink) 68%, transparent); }
+
+.archive-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding-top: 6px;
+}
+
+/* Email artifacts */
+.email-list { display: grid; gap: clamp(58px, 10vw, 160px); }
+
+.email-item {
+  display: grid;
+  gap: clamp(20px, 3vw, 46px);
+  align-items: start;
+}
+
+@media (min-width: 940px) {
+  .email-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .email-item--flip .email-item__stage { order: -1; }
+  .email-item__body { position: sticky; top: clamp(110px, 16vh, 170px); }
+}
+
+.email-item__stage {
+  position: relative;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: var(--media-ground);
+  overflow: hidden;
+}
+
+.email-item__scroll {
+  height: clamp(430px, 68vh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--media-ground);
+}
+
+.email-item__scroll iframe {
+  width: 100%;
+  min-height: 100%;
+  height: 1400px;
+  border: 0;
+  background: #fff;
+}
+
+/* Artwork-only emails: hold the native pixel width, centred on the frame
+   ground, rather than upscaling a fixed-width export. */
+.email-item__scroll--art {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: clamp(14px, 2vw, 26px);
+}
+
+.email-item__scroll--art img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.email-item__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Inline typographic groups rather than pill-shaped chips: a run of small
+   labels separated by hairline rules. */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px clamp(12px, 1.4vw, 22px);
+}
+
+.tag {
+  position: relative;
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding-right: clamp(12px, 1.4vw, 22px);
+}
+
+.tag:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.tag:last-child { padding-right: 0; }
+
+/* 11 — About strip ------------------------------------------------------- */
+.about-strip { display: grid; gap: clamp(28px, 4vw, 70px); align-items: start; }
+
+@media (min-width: 900px) {
+  .about-strip { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); }
+}
+
+.portrait-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--media-ground);
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* A grid item stretches by default, which leaves sticky nothing to travel
+   within — align it to the start and give it a viewport-relative height so it
+   pins properly beside the scrolling biography. */
+/* Specificity has to beat `[data-mask-media] { position: relative }`, which
+   this figure also carries for its reveal curtain. */
+.portrait-frame.portrait-frame--sticky {
+  position: sticky;
+  top: clamp(90px, 12vh, 130px);
+  align-self: start;
+}
+
+@media (min-width: 900px) {
+  .portrait-frame.portrait-frame--sticky {
+    height: min(78svh, 900px);
+    aspect-ratio: auto;
+  }
+  .portrait-frame--sticky img { object-position: 50% 16%; }
+}
+
+.portrait-frame__caption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+
+/* Photographic panel held to one side, so a portrait-format file is never
+   stretched across a wide band and cropped through the head. */
+.portrait-bleed {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(460px, 84vh, 860px);
+  display: grid;
+  align-content: center;
+}
+
+.portrait-bleed picture {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 54%;
+}
+
+.portrait-bleed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 34%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 34%);
+  will-change: transform;
+}
+
+/* The copy block keeps the page gutter; only its lines are measured, so it
+   sits at the left edge rather than being centred by .shell's auto margins. */
+.portrait-bleed__copy > * { max-width: min(46ch, 52%); }
+
+@media (max-width: 860px) {
+  .portrait-bleed { min-height: clamp(520px, 92vh, 820px); align-content: end; }
+  .portrait-bleed picture { width: 100%; }
+  .portrait-bleed img {
+    object-position: 50% 4%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 96%);
+    mask-image: linear-gradient(to bottom, #000 42%, transparent 96%);
+  }
+  .portrait-bleed__copy > * { max-width: 100%; }
+}
+
+.portrait-bleed__copy {
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(40px, 8vw, 96px);
+}
+
+.fact-list { display: grid; gap: 0; border-top: 1px solid var(--hairline); }
+
+.fact {
+  display: grid;
+  gap: 4px 26px;
+  padding-block: clamp(14px, 1.7vw, 20px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (min-width: 720px) {
+  .fact { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); align-items: baseline; }
+}
+
+.fact strong {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.fact span { color: var(--ink-dim); font-size: 0.95rem; }
+
+/* Inline list — a typographic run with hairline separators, used where a row
+   of chips would otherwise appear. */
+.inline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px clamp(14px, 1.6vw, 26px);
+}
+
+.inline-list li {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  padding-right: clamp(14px, 1.6vw, 26px);
+}
+
+.inline-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0.28em;
+  bottom: 0.22em;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.inline-list li:last-child { padding-right: 0; }
+
+/* 12 — Contact / footer -------------------------------------------------- */
+.contact-block {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(70px, 11vw, 170px);
+}
+
+/* The colour in the section: a soft violet bloom under the headline. */
+.contact-block__glow {
+  position: absolute;
+  left: 22%;
+  top: 6%;
+  width: min(90vw, 1100px);
+  aspect-ratio: 1.6;
+  transform: translateX(-30%);
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--accent) 52%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 42%,
+    transparent 70%);
+  opacity: 0.62;
+  filter: blur(56px);
+  pointer-events: none;
+}
+
+.contact-block__inner { position: relative; z-index: 1; }
+
+/* Thin marker row across the top of the block. */
+.contact-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: clamp(30px, 5vw, 72px);
+  font-family: var(--font-display);
+  color: var(--ink-dim);
+}
+
+.contact-rule > span:first-child,
+.contact-rule > span:last-child { font-size: 1.1rem; line-height: 1; }
+
+.contact-rule__mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .contact-rule .contact-rule__echo,
+  .contact-rule > span:first-child,
+  .contact-rule > span:last-child { display: none; }
+  .contact-rule { justify-content: flex-start; gap: 12px; }
+}
+
+/* Headline: the wash runs through the letterforms themselves. */
+/* Normal inline flow, so the media chip sits inside a line of the sentence
+   the way a word would rather than being pushed onto its own row. */
+.contact-head {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 9vw, 8.2rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  background-image: linear-gradient(102deg,
+    var(--white) 0%,
+    var(--accent-soft) 26%,
+    var(--accent) 54%,
+    var(--accent-soft) 76%,
+    var(--white) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Any engine without background-clip: text still gets readable type. */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .contact-head { color: var(--white); background-image: none; }
+}
+
+/* Small inline media set into the sentence. */
+.contact-head__chip {
+  display: inline-block;
+  width: clamp(76px, 8.4vw, 148px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  vertical-align: middle;
+  margin: 0 0.1em 0.12em;
+}
+
+.contact-head__chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Punch into the frame so the face reads at chip size. */
+  transform: scale(2.15);
+  transform-origin: 64% 44%;
+}
+
+/* Form — posts nothing; it composes a message in the reader's mail app. */
+.contact-form {
+  display: grid;
+  gap: 1px;
+  margin-top: clamp(34px, 5vw, 74px);
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+@media (min-width: 820px) {
+  .contact-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(180px, 0.5fr); }
+}
+
+.contact-form__field { position: relative; margin: 0; }
+
+.contact-form__field label {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.contact-form input {
+  width: 100%;
+  padding: clamp(18px, 2.2vw, 28px) clamp(16px, 1.6vw, 24px);
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(0.95rem, 1vw, 1.05rem);
+}
+
+.contact-form input::placeholder { color: var(--ink-faint); }
+.contact-form input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.contact-form button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(18px, 2.2vw, 28px) clamp(16px, 1.6vw, 24px);
+  background: var(--white);
+  color: var(--black);
+  font-size: clamp(0.95rem, 1vw, 1.05rem);
+  font-weight: 550;
+  transition: background var(--t-micro) linear;
+}
+
+.contact-form button:hover { background: var(--accent-soft); }
+
+.contact-form__note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.contact-write {
+  margin-top: clamp(48px, 8vw, 110px);
+  display: grid;
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.contact-mail {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+  font-size: clamp(1.5rem, 5.4vw, 4.6rem);
+  text-transform: uppercase;
+  word-break: break-word;
+  transition: color var(--t-mid) var(--ease-out);
+}
+
+.contact-mail:hover { color: var(--accent-soft); }
+
+.site-foot {
+  border-top: 1px solid var(--hairline);
+  padding-block: clamp(24px, 3vw, 38px);
+  display: grid;
+  gap: 20px;
+}
+
+.site-foot__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(20px, 3vw, 46px);
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.site-foot__links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+
+.site-foot__links a { color: var(--ink-dim); transition: color var(--t-micro) linear; }
+.site-foot__links a:hover { color: var(--ink); }
+
+/* 13 — Case study system ------------------------------------------------- */
+.case-hero {
+  position: relative;
+  padding-top: clamp(130px, 20vh, 210px);
+  padding-bottom: clamp(30px, 5vw, 60px);
+}
+
+.case-hero__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.052em;
+  line-height: 0.86;
+  font-size: clamp(2.6rem, 11vw, 9.4rem);
+  text-transform: uppercase;
+  margin: clamp(14px, 2vw, 24px) 0 0;
+}
+
+/* Full-sentence titles run longer, so they step down a size to keep every
+   line on one line inside its clipping container. */
+.case-hero__title--long {
+  font-size: clamp(1.95rem, 6.6vw, 5.9rem);
+  line-height: 0.92;
+}
+
+.case-meta {
+  display: grid;
+  gap: clamp(14px, 2vw, 26px);
+  padding-top: clamp(20px, 2.4vw, 32px);
+  margin-top: clamp(26px, 4vw, 48px);
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 760px) {
+  .case-meta { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+
+.case-meta div { display: grid; gap: 6px; align-content: start; }
+.case-meta p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+
+.case-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--media-ground);
+  border-radius: 0;
+}
+
+.case-media img,
+.case-media video { width: 100%; display: block; }
+
+/* A light tonal hold seats campaign photography in the dark page; it comes
+   back to full strength on hover, and is never applied on touch devices where
+   there is no hover to restore it. */
+
+
+.case-media--bleed { border-radius: 0; }
+
+/* Some source photography is only ~800px wide. Cap the display width for
+   those rather than upscaling them across a 1300px column. */
+.case-media-wrap--cap { max-width: min(100%, 1000px); }
+
+.case-media__cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.canva-frame {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: var(--media-ground);
+}
+
+.canva-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Sticky section index down the left of a case study. */
+.case-body { display: grid; gap: clamp(30px, 5vw, 74px); align-items: start; }
+
+@media (min-width: 1000px) {
+  .case-body { grid-template-columns: 180px minmax(0, 1fr); }
+  .case-nav { position: sticky; top: clamp(110px, 16vh, 168px); display: grid; gap: 9px; }
+}
+
+.case-nav { display: none; }
+@media (min-width: 1000px) { .case-nav { display: grid; } }
+
+.case-nav a {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding-left: 15px;
+  position: relative;
+  transition: color var(--t-micro) linear;
+}
+
+.case-nav a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 6px; height: 1px;
+  background: currentColor;
+  transition: width var(--t-micro) var(--ease-out);
+}
+
+.case-nav a:hover,
+.case-nav a.is-current { color: var(--ink); }
+.case-nav a.is-current::before { width: 10px; background: var(--accent); }
+
+.case-section {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  padding-block: clamp(30px, 4.4vw, 58px);
+  border-top: 1px solid var(--hairline);
+  scroll-margin-top: 120px;
+}
+
+.case-section:first-child { border-top: 0; padding-top: 0; }
+
+.case-section h2 {
+  font-size: clamp(1.55rem, 3.1vw, 2.5rem);
+  line-height: 1;
+}
+
+.deliverables { display: grid; gap: 0; }
+
+.deliverable {
+  display: flex;
+  gap: clamp(14px, 2vw, 28px);
+  align-items: baseline;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.deliverable b {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--ink-dim) 82%, transparent);
+  flex: none;
+  letter-spacing: 0.06em;
+}
+
+.deliverable span { color: color-mix(in srgb, var(--ink) 80%, transparent); }
+
+/* Results */
+.results { display: grid; gap: 0; border-top: 1px solid var(--hairline); }
+
+.result {
+  display: grid;
+  gap: 8px 34px;
+  padding-block: clamp(22px, 3vw, 36px);
+  border-bottom: 1px solid var(--hairline);
+  align-items: baseline;
+}
+
+@media (min-width: 760px) {
+  .result { grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr); }
+}
+
+.result strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 6vw, 4.6rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+.result span { color: var(--ink-dim); max-width: 46ch; }
+
+.result__note {
+  grid-column: 1 / -1;
+  color: var(--ink-faint);
+  font-size: 0.84rem;
+}
+
+/* Gallery — photographs are held back tonally so they sit inside the dark
+   page, and come up to full strength on hover. */
+.gallery { display: grid; gap: clamp(12px, 1.6vw, 22px); }
+@media (min-width: 760px) { .gallery--two { grid-template-columns: 1fr 1fr; } }
+.gallery figure { margin: 0; }
+
+.gallery img {
+  width: 100%;
+  border-radius: 0;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: filter var(--t-section) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery figure:hover img { filter: none; }
+}
+
+.gallery figcaption { margin-top: 9px; }
+
+/* Next project — the dark transition out of a case study. */
+.next-project {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  padding-block: clamp(56px, 9vw, 130px);
+  background: var(--black);
+}
+
+.next-project__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--t-section) var(--ease-out), transform 1.4s var(--ease-out);
+  transform: scale(1.06);
+}
+
+.next-project__bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); }
+
+.next-project:hover .next-project__bg { opacity: 0.5; transform: scale(1); }
+
+.next-project__inner { position: relative; z-index: 1; }
+
+.next-project__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6.4vw, 5.2rem);
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  margin-top: 10px;
+  transition: transform var(--t-mid) var(--ease-out);
+}
+
+.next-project:hover .next-project__title { transform: translateX(clamp(6px, 1vw, 18px)); }
+
+/* 14 — Page arrival ------------------------------------------------------
+   A short fade as the page comes in. Deliberately not applied to <body> or
+   to .site-header: animating opacity creates a stacking context, and on the
+   header that would break the mix-blend-mode the adaptive contrast relies
+   on. The header's inner bar is faded instead, which leaves the blending on
+   the header itself untouched. The end state is the natural one, so if the
+   animation never runs the page is simply visible.
+   ---------------------------------------------------------------------- */
+@keyframes page-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+main,
+.site-header__bar,
+.contact-block,
+.site-foot {
+  animation: page-in 520ms var(--ease-out) both;
+}
+
+/* A touch of settle on the hero image so the arrival has some depth. */
+@keyframes hero-settle {
+  from { transform: scale(1.035); }
+  to   { transform: scale(1); }
+}
+
+.hero__media img {
+  animation: hero-settle 1400ms var(--ease-out) both;
+}
+
+/* 15 — Motion primitives ------------------------------------------------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity var(--t-section) var(--ease-out), transform var(--t-section) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+[data-reveal-mask] { overflow: hidden; }
+[data-reveal-mask] > * {
+  transform: translate3d(0, 105%, 0);
+  transition: transform var(--t-section) var(--ease-out);
+  will-change: transform;
+}
+[data-reveal-mask].is-in > * { transform: none; }
+
+/* Media reveal: a curtain that wipes upward off the image.
+   Deliberately NOT clip-path on the element itself — clipping a target to zero
+   height stops IntersectionObserver from ever seeing it, so the reveal would
+   never trigger. The element keeps its box; only the overlay moves. */
+[data-mask-media] { position: relative; }
+
+[data-mask-media]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--surface);
+  transform: scaleY(1);
+  transform-origin: 50% 100%;
+  transition: transform 1s var(--ease-out);
+}
+
+[data-mask-media].is-in::after { transform: scaleY(0); }
+
+[data-parallax] { will-change: transform; }
+
+/* Stagger helpers */
+[data-delay="1"] { transition-delay: 90ms; }
+[data-delay="2"] { transition-delay: 180ms; }
+[data-delay="3"] { transition-delay: 270ms; }
+[data-delay="4"] { transition-delay: 360ms; }
+
+/* Scroll progress hairline at the very top of the viewport. */
+.progress {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 1050;
+  height: 2px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal-mask] > * { opacity: 1; transform: none; }
+  main,
+  .site-header__bar,
+  .contact-block,
+  .site-foot,
+  .hero__media img { animation: none; }
+  [data-mask-media]::after { display: none; }
+  .marquee__track { animation: none; transform: none; }
+  .hero__media img { transform: none; }
+}
+
+/* 16 — Responsive -------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .nav,
+  .header__cta { display: none; }
+  .menu-toggle { display: grid; }
+  .site-header { width: calc(100% - (var(--gutter) * 0.9)); }
+}
+
+@media (max-width: 900px) {
+  .hero__media img { object-position: 62% 12%; }
+  .portrait-frame.portrait-frame--sticky { position: static; height: auto; }
+}
+
+@media (max-width: 760px) {
+  [data-rise] .line { overflow: visible; }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 15.5px; }
+  .label { font-size: 10.5px; }
+  .work-row { grid-template-columns: 1fr; }
+  .work-row__result { font-size: 1.05rem; }
+  .hero__media img { object-position: 58% 8%; }
+  .hero__frame { width: clamp(76px, 22vw, 100px); }
+  .email-item__scroll { height: clamp(400px, 62vh, 560px); }
+}
