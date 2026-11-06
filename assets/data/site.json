@@ -63,24 +63,8 @@
       "height": 600
     },
     {
-      "id": "manny-arros",
-      "no": "02",
-      "title": "Manny Arros",
-      "client": "Independent / Personal Brand",
-      "category": "Content & Personal Brand",
-      "year": "2024—Present",
-      "role": "An independent content channel built from scratch over the past two years — concept, shooting, editing, and audience growth across YouTube and TikTok.",
-      "result": "600K",
-      "resultNote": "TikTok all-time likes",
-      "href": "manny-arros.html",
-      "image": "assets/images/work/manny-arros.jpg",
-      "imageAlt": "Manny Arros — personal content brand across YouTube and TikTok.",
-      "width": 1080,
-      "height": 1350
-    },
-    {
       "id": "carnival",
-      "no": "03",
+      "no": "02",
       "title": "Clarksville Family Carnival",
       "client": "Cohen Military Family Clinic at Centerstone",
       "category": "Community Marketing",
@@ -93,6 +77,22 @@
       "imageAlt": "Families gathered around inflatable attractions at the Clarksville Family Carnival.",
       "width": 1200,
       "height": 800
+    },
+    {
+      "id": "manny-arros",
+      "no": "03",
+      "title": "Manny Arros",
+      "client": "Independent / Personal Brand",
+      "category": "Content & Personal Brand",
+      "year": "2024—Present",
+      "role": "An independent content channel built from scratch over the past two years — concept, shooting, editing, and audience growth across YouTube and TikTok.",
+      "result": "600K",
+      "resultNote": "TikTok all-time likes",
+      "href": "manny-arros.html",
+      "image": "assets/images/work/manny-arros.webp",
+      "imageAlt": "Manny Arros, seated in a navy suit against a sunburst wallpaper.",
+      "width": 1600,
+      "height": 1000
     },
     {
       "id": "jafvisual",
